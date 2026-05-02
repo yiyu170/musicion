@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>musicion retrieval debug</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 28px;
+        color: #f7f7f4;
+        background: #08090c;
+        font-family: ui-sans-serif, system-ui, "Microsoft YaHei", sans-serif;
+      }
+
+      main {
+        max-width: 1180px;
+        margin: 0 auto;
+      }
+
+      textarea,
+      button {
+        font: inherit;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 86px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 8px;
+        padding: 14px;
+        color: #f7f7f4;
+        background: #111218;
+      }
+
+      button {
+        margin: 14px 10px 18px 0;
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 16px;
+        color: #08090c;
+        background: #24e2a4;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      pre {
+        overflow: auto;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 8px;
+        padding: 16px;
+        background: #111218;
+        line-height: 1.5;
+        white-space: pre-wrap;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Retrieval Debug</h1>
+      <textarea id="message">我想听一些慵懒的英文歌 rnb</textarea>
+      <label>
+        Mood
+        <input id="mood" value="低落" />
+      </label>
+      <div>
+        <button id="testRetrieval" type="button">只测检索候选</button>
+        <button id="testPlan" type="button">测模型计划 + 实际歌曲</button>
+      </div>
+      <div class="grid">
+        <section>
+          <h2>Result</h2>
+          <pre id="result">等待测试</pre>
+        </section>
+        <section>
+          <h2>Quick Cases</h2>
+          <pre>我想听sza的歌
+我想听SOS专辑
+忧郁的华语歌
+刚刚这首挺好，再来一首类似的
+我想听一些慵懒的英文歌 rnb</pre>
+        </section>
+      </div>
+    </main>
+    <script>
+      const message = document.getElementById("message");
+      const result = document.getElementById("result");
+
+      async function postJson(url) {
+        result.textContent = "Loading...";
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: message.value,
+            meta: { mood: "sad", moodLabel: document.getElementById("mood").value }
+          })
+        });
+        const payload = await response.json();
+        result.textContent = JSON.stringify(payload, null, 2);
+      }
+
+      document.getElementById("testRetrieval").addEventListener("click", () => {
+        postJson("/api/debug/retrieval");
+      });
+
+      document.getElementById("testPlan").addEventListener("click", () => {
+        postJson("/api/debug/plan");
+      });
+    </script>
+  </body>
+</html>

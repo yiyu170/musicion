@@ -1,0 +1,32 @@
+- main [ref=e2]:
+  - navigation "主导航" [ref=e3]:
+    - button "HOME" [ref=e4] [cursor=pointer]
+    - button "XHS" [ref=e5] [cursor=pointer]
+    - button "MUSIC" [ref=e6] [cursor=pointer]
+    - time [ref=e7]: 22:24
+  - region "Claudio 播放器" [ref=e8]:
+    - generic [ref=e10]:
+      - heading "Claudio" [level=1] [ref=e11]
+      - paragraph [ref=e12]:
+        - generic [ref=e14]: Ready
+  - region "当前播放" [ref=e88]:
+    - generic [ref=e89]:
+      - generic [ref=e90]:
+        - paragraph [ref=e91]: mmguo's
+        - heading "I Want You" [level=2] [ref=e92]
+      - link "♪ Listen on NetEase ↗" [ref=e93] [cursor=pointer]:
+        - /url: https://music.163.com/#/song?id=76834
+    - paragraph [ref=e94]: 蛋堡 — 月光
+    - generic [ref=e95]:
+      - button "播放或暂停" [ref=e96] [cursor=pointer]: ▶
+      - generic [ref=e98]: 0:00 / 0:00
+    - article [ref=e99]:
+      - paragraph [ref=e100]: Claudio · 0:00
+      - blockquote [ref=e101]: 比伯的抒情慢歌确实适合这种心情。他的 R&B 旋律总能把情绪揉进旋律里，给你切一首他的经典，情绪刚好能接住。
+      - generic [ref=e102]: 用户明确要求比伯的歌，当前心情低落，选择蛋堡的《I Want You》（比伯风格 R&B）——旋律细腻、情绪适配，符合用户需求
+    - generic [ref=e103]:
+      - textbox "比如：来点适合写代码的中文歌" [ref=e104]
+      - button "Send" [ref=e105] [cursor=pointer]
+    - generic [ref=e106]:
+      - generic [ref=e107]: 0:00
+      - button "暂停" [ref=e167] [cursor=pointer]: Ⅱ

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111216" />
+    <title>musicion-zzh</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <aside class="dj-chat" aria-label="MUSICION 聊天对话">
+      <div class="chat-chrome">
+        <div class="chat-topline">
+          <span>QUEUE</span>
+          <span id="chatTrackCount">0 TRACKS</span>
+        </div>
+        <div class="chat-station">
+          <span class="chat-live-dot" aria-hidden="true"></span>
+          <strong>MUSICION</strong>
+          <span>LIVE</span>
+        </div>
+        <p class="chat-connected">Connected to MUSICION radio</p>
+
+        <article class="caption chat-thread">
+          <div class="caption-toolbar">
+            <p id="captionSpeaker">musicion-zzh · 0:00</p>
+            <button id="clearTranscript" type="button">Clear</button>
+          </div>
+          <div id="transcriptList" class="transcript-list" aria-live="polite">
+            <section class="transcript-item is-empty">
+              <blockquote id="captionText">
+                准备好了。告诉我你现在想听什么，或者直接让我安排一首。
+              </blockquote>
+              <small id="captionReason">等待第一段节目计划</small>
+            </section>
+          </div>
+        </article>
+
+        <form class="prompt chat-prompt" id="promptForm">
+          <input
+            id="promptInput"
+            type="text"
+            placeholder="Say something to MUSICION..."
+            autocomplete="off"
+          />
+          <button type="submit" aria-label="发送">↑</button>
+        </form>
+        <div class="chat-footer">
+          <span>MUSICION FM</span>
+          <span>CONNECTED.</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="phone-shell">
+      <nav class="top-nav" aria-label="状态栏">
+        <div
+          id="weatherLabel"
+          class="top-cell weather-cell"
+          aria-label="当前天气"
+        >
+          <span id="weatherIcon" aria-hidden="true">○</span>
+          <span id="weatherText">天气</span>
+        </div>
+        <div class="top-cell mood-cell">
+          <span id="moodIcon" aria-hidden="true">◇</span>
+          <button
+            id="moodButton"
+            class="mood-button"
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+          >
+            <span id="moodText">平静</span>
+            <span aria-hidden="true">⌄</span>
+          </button>
+          <div id="moodMenu" class="mood-menu" role="listbox" hidden>
+            <button
+              type="button"
+              role="option"
+              data-value="neutral"
+              data-icon="◇"
+            >
+              平静
+            </button>
+            <button
+              type="button"
+              role="option"
+              data-value="focus"
+              data-icon="◎"
+            >
+              专注
+            </button>
+            <button
+              type="button"
+              role="option"
+              data-value="happy"
+              data-icon="☼"
+            >
+              开心
+            </button>
+            <button
+              type="button"
+              role="option"
+              data-value="tired"
+              data-icon="◑"
+            >
+              疲惫
+            </button>
+            <button type="button" role="option" data-value="sad" data-icon="☂">
+              低落
+            </button>
+            <button
+              type="button"
+              role="option"
+              data-value="night"
+              data-icon="☾"
+            >
+              夜晚
+            </button>
+          </div>
+        </div>
+        <time id="dateLabel" class="top-cell date-cell"
+          >----年--月--日 星期- --:--</time
+        >
+      </nav>
+
+      <section class="hero" aria-label="musicion-zzh 播放器">
+        <div class="identity">
+          <img src="/image/%E5%A4%B4%E5%83%8F.jpg" alt="" />
+          <div>
+            <div class="brand-line">
+              <h1 id="dotTitle" class="dot-title" aria-label="musicion">
+                musicion
+              </h1>
+              <div id="dotClock" class="dot-clock" aria-label="当前时间"></div>
+            </div>
+            <p><span id="statusDot"></span><span id="statusText">Idle</span></p>
+          </div>
+        </div>
+
+        <aside class="lyric-window" aria-label="滚动歌词">
+          <div id="lyricList" class="lyric-list">
+            <p>等待歌词</p>
+          </div>
+        </aside>
+
+        <div class="bars" id="topBars" aria-hidden="true"></div>
+      </section>
+
+      <section class="player-panel" aria-label="当前播放">
+        <div class="track-heading">
+          <div>
+            <p class="station">musicion</p>
+            <h2 id="episodeTitle">Pilot Episode</h2>
+          </div>
+          <div class="netease-actions">
+            <button id="neteaseLogin" type="button">NetEase Login</button>
+            <a id="externalLink" href="#" target="_blank" rel="noreferrer"
+              >♪ Listen on NetEase ↗</a
+            >
+          </div>
+        </div>
+
+        <p id="trackMeta" class="track-meta">
+          点下面开始，让 musicion-zzh 接一段中文口播。
+        </p>
+
+        <div class="transport">
+          <button
+            id="mainPlay"
+            class="round"
+            type="button"
+            aria-label="播放或暂停"
+          >
+            ▶
+          </button>
+          <button
+            id="nextButton"
+            class="round next-round"
+            type="button"
+            aria-label="下一首"
+            title="下一首"
+          >
+            <span></span>
+          </button>
+          <div class="progress" aria-hidden="true">
+            <span id="progressFill"></span>
+          </div>
+          <span id="timeLabel">0:00 / 0:00</span>
+        </div>
+
+        <div class="control-row">
+          <label class="volume-control" for="volumeSlider">
+            <span>Volume</span>
+            <input
+              id="volumeSlider"
+              type="range"
+              min="0"
+              max="100"
+              value="80"
+            />
+            <output id="volumeValue">80%</output>
+          </label>
+          <label class="autoplay-control" for="autoplayNext">
+            <span>Auto next</span>
+            <input id="autoplayNext" type="checkbox" />
+            <i aria-hidden="true"></i>
+          </label>
+        </div>
+
+        <div class="blog-control" id="blogControl">
+          <button id="blogButton" type="button" disabled>Blog idle</button>
+          <span id="blogTitle">等待歌曲后生成</span>
+          <label class="blog-toggle" for="blogEnabled">
+            <span>Blog on</span>
+            <input id="blogEnabled" type="checkbox" checked />
+            <i aria-hidden="true"></i>
+          </label>
+          <label for="blogVolume">
+            <span>Blog</span>
+            <input id="blogVolume" type="range" min="0" max="100" value="92" />
+            <output id="blogVolumeValue">92%</output>
+          </label>
+        </div>
+
+        <div class="bottom-wave">
+          <span id="elapsed">0:00</span>
+          <div class="mini-bars" id="miniBars" aria-hidden="true"></div>
+          <button
+            id="pauseButton"
+            class="round"
+            type="button"
+            aria-label="暂停"
+          >
+            Ⅱ
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <aside class="album-disc" aria-label="当前专辑封面">
+      <div class="album-vinyl">
+        <img id="albumCover" src="/image/%E5%A4%B4%E5%83%8F.jpg" alt="" />
+      </div>
+    </aside>
+
+    <audio id="speechAudio"></audio>
+    <audio id="songAudio" crossorigin="anonymous"></audio>
+    <audio id="blogAudio"></audio>
+    <dialog id="neteaseDialog" class="netease-dialog">
+      <form method="dialog">
+        <button class="dialog-close" type="submit" aria-label="关闭">×</button>
+      </form>
+      <h3>网易云扫码登录</h3>
+      <p id="neteaseHint">请用网易云音乐 App 扫码。</p>
+      <img id="neteaseQr" alt="网易云登录二维码" />
+      <button id="neteaseLogout" type="button">退出登录</button>
+    </dialog>
+    <script src="/src/api.js"></script>
+    <script src="/src/player.js"></script>
+    <script src="/src/main.js"></script>
+  </body>
+</html>
