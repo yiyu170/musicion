@@ -1,4 +1,4 @@
-const api = window.ClaudioApi;
+﻿const api = window.ClaudioApi;
 const player = window.ClaudioPlayer;
 
 const els = {
@@ -16,7 +16,6 @@ const els = {
   topBars: document.getElementById("topBars"),
   lyricList: document.getElementById("lyricList"),
   albumCover: document.getElementById("albumCover"),
-  miniBars: document.getElementById("miniBars"),
   episodeTitle: document.getElementById("episodeTitle"),
   externalLink: document.getElementById("externalLink"),
   neteaseLogin: document.getElementById("neteaseLogin"),
@@ -27,10 +26,8 @@ const els = {
   trackMeta: document.getElementById("trackMeta"),
   mainPlay: document.getElementById("mainPlay"),
   nextButton: document.getElementById("nextButton"),
-  pauseButton: document.getElementById("pauseButton"),
   progressFill: document.getElementById("progressFill"),
   timeLabel: document.getElementById("timeLabel"),
-  elapsed: document.getElementById("elapsed"),
   captionSpeaker: document.getElementById("captionSpeaker"),
   captionText: document.getElementById("captionText"),
   captionReason: document.getElementById("captionReason"),
@@ -46,7 +43,11 @@ const els = {
   blogEnabled: document.getElementById("blogEnabled"),
   blogVolume: document.getElementById("blogVolume"),
   blogVolumeValue: document.getElementById("blogVolumeValue"),
-  autoplayNext: document.getElementById("autoplayNext")
+  autoplayNext: document.getElementById("autoplayNext"),
+  radarToggle: document.getElementById("radarToggle"),
+  pauseButton: document.getElementById("pauseButton"),
+  elapsed: document.getElementById("elapsed"),
+  miniBars: document.getElementById("miniBars")
 };
 
 renderDotTitle("musicion");
@@ -59,6 +60,7 @@ initVolume();
 initBlogVolume();
 initBlogToggle();
 initAutoplay();
+initRadar();
 initMood();
 refreshWeather();
 setInterval(refreshWeather, 10 * 60 * 1000);
@@ -148,8 +150,8 @@ function renderTranscript(state) {
   if (!items.length) {
     els.transcriptList.append(createTranscriptItem({
       at: "musicion-zzh · 0:00",
-      say: "准备好了。告诉我你现在想听什么，或者直接让我安排一首。",
-      reason: "等待第一段节目计划",
+      say: "Ready. Tell me what you want to hear, or let me queue something for you.",
+      reason: "Waiting for the first plan.",
       empty: true
     }));
     return;
@@ -221,8 +223,8 @@ function createTranscriptItem(item) {
 
 function stripMoodSuffix(content) {
   return String(content || "")
-    .replace(/\n+\s*当前心情：\s*[^\n]+$/u, "")
-    .replace(/\s+当前心情：\s*[^\n]+$/u, "")
+    .replace(/\n+\s*当前心情[:：]\s*[^\n]+$/u, "")
+    .replace(/\s+当前心情[:：]\s*[^\n]+$/u, "")
     .trim();
 }
 
@@ -253,7 +255,7 @@ function setPhase(phase) {
   };
   els.statusText.textContent = map[phase] || phase;
   document.body.dataset.phase = phase;
-  els.mainPlay.textContent = player.active().paused ? "▶" : "Ⅱ";
+  els.mainPlay.textContent = player.active().paused ? ">" : "||";
 }
 
 function updateProgress() {
@@ -265,9 +267,9 @@ function updateProgress() {
   els.elapsed.textContent = formatTime(current);
   els.timeLabel.textContent = `${formatTime(current)} / ${formatTime(total)}`;
   els.captionSpeaker.textContent = `musicion-zzh · ${formatTime(current)}`;
-  els.mainPlay.textContent = audio.paused ? "▶" : "Ⅱ";
+  els.mainPlay.textContent = audio.paused ? ">" : "||";
   updateLyric(current);
-  if (preparedBlog && els.blogButton.textContent === "博客播放中" && !player.blogActive()) {
+  if (preparedBlog && els.blogButton.textContent === "Blog playing..." && !player.blogActive()) {
     setBlogState("ready", preparedBlog);
   }
 }
@@ -354,8 +356,8 @@ async function prepareBlog(session) {
 async function playPreparedBlog() {
   if (!preparedBlog) return;
   els.blogButton.disabled = true;
-  els.blogButton.textContent = "博客播放中";
-  els.blogTitle.textContent = preparedBlog.title || "可听博客";
+  els.blogButton.textContent = "Blog playing...";
+  els.blogTitle.textContent = preparedBlog.title || "Audio blog";
   try {
     await player.playBlog();
   } catch (error) {
@@ -370,16 +372,16 @@ async function playPreparedBlog() {
 function setBlogState(state, blog = {}) {
   const labels = {
     idle: "Blog idle",
-    generating: "博客生成中...",
-    ready: "可听博客",
-    off: "博客关闭",
-    error: "博客未就绪"
+    generating: "Blog generating...",
+    ready: "Play blog",
+    off: "Blog off",
+    error: "Blog unavailable"
   };
   els.blogButton.textContent = labels[state] || labels.idle;
   els.blogButton.disabled = state !== "ready";
   els.blogTitle.textContent = state === "ready"
-    ? `${blog.topic || "Blog"} · ${blog.title || "可听博客"}`
-    : (blog.title || (state === "generating" ? "音乐先播放，博客好了会提示" : state === "off" ? "本次音乐不生成博客" : "等待歌曲后生成"));
+    ? `${blog.topic || "Blog"} · ${blog.title || "Audio blog"}`
+    : (blog.title || (state === "generating" ? "Music plays first. Blog will be ready soon." : state === "off" ? "Blog is turned off for this track." : "Waiting for a track before generating blog."));
   els.blogButton.dataset.state = state;
 }
 
@@ -388,6 +390,14 @@ function initAutoplay() {
   els.autoplayNext.checked = saved === "1";
   els.autoplayNext.addEventListener("change", () => {
     localStorage.setItem("musicion-autoplay-next", els.autoplayNext.checked ? "1" : "0");
+  });
+}
+
+function initRadar() {
+  const saved = localStorage.getItem("musicion-radar");
+  els.radarToggle.checked = saved === "1";
+  els.radarToggle.addEventListener("change", () => {
+    localStorage.setItem("musicion-radar", els.radarToggle.checked ? "1" : "0");
   });
 }
 
@@ -444,7 +454,7 @@ async function playSilentNext() {
   els.nextButton.disabled = true;
   setPhase("thinking");
   try {
-    const payload = await api.nextSilent(currentMeta());
+    const payload = await api.nextSilent(currentMeta(), els.radarToggle.checked ? "1" : "0");
     loadSession(payload);
     await player.play();
   } catch (error) {
@@ -464,7 +474,7 @@ async function refreshWeather() {
   const weather = await api.weather().catch(() => null);
   if (!weather?.ok) {
     els.weatherIcon.textContent = "○";
-    els.weatherText.textContent = "天气";
+    els.weatherText.textContent = "Weather";
     return;
   }
   els.weatherIcon.textContent = weatherIcon(weather.weatherCode, weather.weatherName);
@@ -475,12 +485,12 @@ async function refreshWeather() {
 function weatherIcon(code, name = "") {
   const value = Number(code);
   if (value === 0) return "☀";
-  if ([1, 2].includes(value)) return "◐";
-  if (value === 3 || name.includes("阴")) return "☁";
-  if ([45, 48].includes(value)) return "≋";
-  if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(value) || name.includes("雨")) return "☔";
-  if ([71, 73, 75, 77, 85, 86].includes(value) || name.includes("雪")) return "❄";
-  if ([95, 96, 99].includes(value) || name.includes("雷")) return "⚡";
+  if ([1, 2].includes(value)) return "⛅";
+  if (value === 3 || name.includes("云")) return "☁";
+  if ([45, 48].includes(value)) return "〰";
+  if ([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(value) || name.includes("雨")) return "☂";
+  if ([71,73,75,77,85,86].includes(value) || name.includes("雪")) return "❄";
+  if ([95,96,99].includes(value) || name.includes("雷")) return "⚡";
   return "○";
 }
 
@@ -489,26 +499,26 @@ async function refreshNeteaseStatus() {
   const profile = status?.profile;
   const nickname = profile?.nickname || profile?.userName;
   els.neteaseLogin.textContent = status?.loggedIn
-    ? `NetEase · ${nickname || "已登录"}`
+    ? `NetEase · ${nickname || "Online"}`
     : "NetEase Login";
   els.neteaseLogin.classList.toggle("is-online", Boolean(status?.loggedIn));
 }
 
 async function openNeteaseLogin() {
   clearInterval(neteasePollTimer);
-  els.neteaseHint.textContent = "正在生成二维码...";
+  els.neteaseHint.textContent = "Generating QR code...";
   els.neteaseQr.removeAttribute("src");
   els.neteaseDialog.showModal();
 
   try {
     const qr = await api.neteaseQr();
     els.neteaseQr.src = qr.qrimg;
-    els.neteaseHint.textContent = "请用网易云音乐 App 扫码。";
+    els.neteaseHint.textContent = "Scan with the NetEase Music app.";
     neteasePollTimer = setInterval(async () => {
       const result = await api.neteaseCheck(qr.key).catch((error) => ({
         message: error.message
       }));
-      els.neteaseHint.textContent = result.message || "等待扫码";
+      els.neteaseHint.textContent = result.message || "Waiting for scan";
       if (result.loggedIn) {
         clearInterval(neteasePollTimer);
         await refreshNeteaseStatus();
@@ -554,7 +564,6 @@ function bindWaveScrubber() {
   els.miniBars.addEventListener("pointerup", stopDragging);
   els.miniBars.addEventListener("pointercancel", stopDragging);
 }
-
 function renderDotTitle(text) {
   renderDotText(els.dotTitle, text, {
     m: ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
@@ -610,7 +619,7 @@ function renderLyrics(rawLyric) {
   els.lyricList.innerHTML = "";
   if (!lyricLines.length) {
     const empty = document.createElement("p");
-    empty.textContent = "暂无歌词";
+    empty.textContent = "No lyrics";
     els.lyricList.append(empty);
     return;
   }
@@ -669,14 +678,6 @@ function tickDate() {
   const minutes = now.getMinutes().toString().padStart(2, "0");
   els.dateLabel.textContent = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}-${readableWeekdays[now.getDay()]}`;
   renderDotClock(`${hours}:${minutes}`);
-  return;
-  const weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
-  els.dateLabel.innerHTML = [
-    `<span>${now.getFullYear()}年</span>`,
-    `<span>${now.getMonth() + 1}月</span>`,
-    `<span>${now.getDate()}日</span>`,
-    `<span>${weekdays[now.getDay()]}</span>`
-  ].join("");
 }
 
 function createBars(container, count) {
@@ -707,3 +708,4 @@ function formatTime(value) {
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/service-worker.js").catch(() => {});
 }
+

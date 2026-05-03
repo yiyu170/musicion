@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   color-scheme: dark light;
   --bg: #111216;
   --panel: #f7f7f4;
@@ -670,6 +670,54 @@ h2 {
   transform: translateX(18px);
 }
 
+.radar-control {
+  display: inline-grid;
+  grid-template-columns: auto 42px;
+  align-items: center;
+  gap: 10px;
+  color: #8a8c94;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.radar-control input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.radar-control i {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: #d9dade;
+  transition: background 180ms ease;
+}
+
+.radar-control i::after {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.18);
+  content: "";
+  transition: transform 180ms ease;
+}
+
+.radar-control input:checked + i {
+  background: #21e4a4;
+}
+
+.radar-control input:checked + i::after {
+  transform: translateX(18px);
+}
+
 .blog-control {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto minmax(170px, 0.45fr);
@@ -843,6 +891,10 @@ h2 {
   overflow: hidden;
   border-radius: 999px;
   background: #dedfe2;
+}
+
+.progress--interactive:focus-visible {
+  box-shadow: 0 0 0 3px rgba(33, 228, 164, 0.2);
 }
 
 .progress span {
@@ -1213,6 +1265,26 @@ body:not([data-phase="speaking"]):not([data-phase="playing"]) .mini-bars i {
   }
 }
 
+@keyframes runnerLegFront {
+  0%,
+  100% {
+    transform: rotate(18deg);
+  }
+  50% {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes runnerLegBack {
+  0%,
+  100% {
+    transform: rotate(-16deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
 @keyframes albumSpin {
   to {
     transform: rotate(360deg);
@@ -1453,6 +1525,7 @@ body:not([data-phase="speaking"]):not([data-phase="playing"]) .mini-bars i {
   .blog-control button {
     width: max-content;
   }
+
 }
 
 @media (max-width: 620px) {
@@ -1590,7 +1663,4 @@ body:not([data-phase="speaking"]):not([data-phase="playing"]) .mini-bars i {
     height: 38px;
   }
 
-  .bottom-wave {
-    gap: 12px;
-  }
 }

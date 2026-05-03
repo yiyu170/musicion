@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
-    <aside class="dj-chat" aria-label="MUSICION 聊天对话">
+    <aside class="dj-chat" aria-label="MUSICION chat">
       <div class="chat-chrome">
         <div class="chat-topline">
           <span>QUEUE</span>
@@ -24,15 +24,15 @@
 
         <article class="caption chat-thread">
           <div class="caption-toolbar">
-            <p id="captionSpeaker">musicion-zzh · 0:00</p>
+            <p id="captionSpeaker">musicion-zzh | 0:00</p>
             <button id="clearTranscript" type="button">Clear</button>
           </div>
           <div id="transcriptList" class="transcript-list" aria-live="polite">
             <section class="transcript-item is-empty">
               <blockquote id="captionText">
-                准备好了。告诉我你现在想听什么，或者直接让我安排一首。
+                Ready. Tell me what you want to hear, or let me queue something for you.
               </blockquote>
-              <small id="captionReason">等待第一段节目计划</small>
+              <small id="captionReason">Waiting for the first plan.</small>
             </section>
           </div>
         </article>
@@ -44,7 +44,7 @@
             placeholder="Say something to MUSICION..."
             autocomplete="off"
           />
-          <button type="submit" aria-label="发送">↑</button>
+          <button type="submit" aria-label="Send">></button>
         </form>
         <div class="chat-footer">
           <span>MUSICION FM</span>
@@ -54,17 +54,13 @@
     </aside>
 
     <main class="phone-shell">
-      <nav class="top-nav" aria-label="状态栏">
-        <div
-          id="weatherLabel"
-          class="top-cell weather-cell"
-          aria-label="当前天气"
-        >
-          <span id="weatherIcon" aria-hidden="true">○</span>
-          <span id="weatherText">天气</span>
+      <nav class="top-nav" aria-label="Status bar">
+        <div id="weatherLabel" class="top-cell weather-cell" aria-label="Current weather">
+          <span id="weatherIcon" aria-hidden="true">O</span>
+          <span id="weatherText">Weather</span>
         </div>
         <div class="top-cell mood-cell">
-          <span id="moodIcon" aria-hidden="true">◇</span>
+          <span id="moodIcon" aria-hidden="true">O</span>
           <button
             id="moodButton"
             class="mood-button"
@@ -72,84 +68,43 @@
             aria-haspopup="listbox"
             aria-expanded="false"
           >
-            <span id="moodText">平静</span>
-            <span aria-hidden="true">⌄</span>
+            <span id="moodText">Calm</span>
+            <span aria-hidden="true">v</span>
           </button>
           <div id="moodMenu" class="mood-menu" role="listbox" hidden>
-            <button
-              type="button"
-              role="option"
-              data-value="neutral"
-              data-icon="◇"
-            >
-              平静
-            </button>
-            <button
-              type="button"
-              role="option"
-              data-value="focus"
-              data-icon="◎"
-            >
-              专注
-            </button>
-            <button
-              type="button"
-              role="option"
-              data-value="happy"
-              data-icon="☼"
-            >
-              开心
-            </button>
-            <button
-              type="button"
-              role="option"
-              data-value="tired"
-              data-icon="◑"
-            >
-              疲惫
-            </button>
-            <button type="button" role="option" data-value="sad" data-icon="☂">
-              低落
-            </button>
-            <button
-              type="button"
-              role="option"
-              data-value="night"
-              data-icon="☾"
-            >
-              夜晚
-            </button>
+            <button type="button" role="option" data-value="neutral" data-icon="O">Calm</button>
+            <button type="button" role="option" data-value="focus" data-icon="o">Focus</button>
+            <button type="button" role="option" data-value="happy" data-icon="*">Happy</button>
+            <button type="button" role="option" data-value="tired" data-icon="~">Tired</button>
+            <button type="button" role="option" data-value="sad" data-icon="c">Low</button>
+            <button type="button" role="option" data-value="night" data-icon="m">Night</button>
           </div>
         </div>
-        <time id="dateLabel" class="top-cell date-cell"
-          >----年--月--日 星期- --:--</time
-        >
+        <time id="dateLabel" class="top-cell date-cell">---- --:--</time>
       </nav>
 
-      <section class="hero" aria-label="musicion-zzh 播放器">
+      <section class="hero" aria-label="musicion-zzh player">
         <div class="identity">
           <img src="/image/%E5%A4%B4%E5%83%8F.jpg" alt="" />
           <div>
             <div class="brand-line">
-              <h1 id="dotTitle" class="dot-title" aria-label="musicion">
-                musicion
-              </h1>
-              <div id="dotClock" class="dot-clock" aria-label="当前时间"></div>
+              <h1 id="dotTitle" class="dot-title" aria-label="musicion">musicion</h1>
+              <div id="dotClock" class="dot-clock" aria-label="Current time"></div>
             </div>
             <p><span id="statusDot"></span><span id="statusText">Idle</span></p>
           </div>
         </div>
 
-        <aside class="lyric-window" aria-label="滚动歌词">
+        <aside class="lyric-window" aria-label="Lyrics">
           <div id="lyricList" class="lyric-list">
-            <p>等待歌词</p>
+            <p>Waiting for lyrics</p>
           </div>
         </aside>
 
         <div class="bars" id="topBars" aria-hidden="true"></div>
       </section>
 
-      <section class="player-panel" aria-label="当前播放">
+      <section class="player-panel" aria-label="Current track">
         <div class="track-heading">
           <div>
             <p class="station">musicion</p>
@@ -157,31 +112,22 @@
           </div>
           <div class="netease-actions">
             <button id="neteaseLogin" type="button">NetEase Login</button>
-            <a id="externalLink" href="#" target="_blank" rel="noreferrer"
-              >♪ Listen on NetEase ↗</a
-            >
+            <a id="externalLink" href="#" target="_blank" rel="noreferrer">Listen on NetEase</a>
           </div>
         </div>
 
-        <p id="trackMeta" class="track-meta">
-          点下面开始，让 musicion-zzh 接一段中文口播。
-        </p>
+        <p id="trackMeta" class="track-meta">Tap play to let musicion-zzh start the next segment.</p>
 
         <div class="transport">
-          <button
-            id="mainPlay"
-            class="round"
-            type="button"
-            aria-label="播放或暂停"
-          >
-            ▶
+          <button id="mainPlay" class="round" type="button" aria-label="Play or pause">
+            >
           </button>
           <button
             id="nextButton"
             class="round next-round"
             type="button"
-            aria-label="下一首"
-            title="下一首"
+            aria-label="Next track"
+            title="Next track"
           >
             <span></span>
           </button>
@@ -194,13 +140,7 @@
         <div class="control-row">
           <label class="volume-control" for="volumeSlider">
             <span>Volume</span>
-            <input
-              id="volumeSlider"
-              type="range"
-              min="0"
-              max="100"
-              value="80"
-            />
+            <input id="volumeSlider" type="range" min="0" max="100" value="80" />
             <output id="volumeValue">80%</output>
           </label>
           <label class="autoplay-control" for="autoplayNext">
@@ -208,11 +148,16 @@
             <input id="autoplayNext" type="checkbox" />
             <i aria-hidden="true"></i>
           </label>
+          <label class="radar-control" for="radarToggle">
+            <span>Radar</span>
+            <input id="radarToggle" type="checkbox" />
+            <i aria-hidden="true"></i>
+          </label>
         </div>
 
         <div class="blog-control" id="blogControl">
           <button id="blogButton" type="button" disabled>Blog idle</button>
-          <span id="blogTitle">等待歌曲后生成</span>
+          <span id="blogTitle">Waiting for track</span>
           <label class="blog-toggle" for="blogEnabled">
             <span>Blog on</span>
             <input id="blogEnabled" type="checkbox" checked />
@@ -228,19 +173,12 @@
         <div class="bottom-wave">
           <span id="elapsed">0:00</span>
           <div class="mini-bars" id="miniBars" aria-hidden="true"></div>
-          <button
-            id="pauseButton"
-            class="round"
-            type="button"
-            aria-label="暂停"
-          >
-            Ⅱ
-          </button>
+          <button id="pauseButton" class="round" type="button" aria-label="Pause">||</button>
         </div>
       </section>
     </main>
 
-    <aside class="album-disc" aria-label="当前专辑封面">
+    <aside class="album-disc" aria-label="Current cover">
       <div class="album-vinyl">
         <img id="albumCover" src="/image/%E5%A4%B4%E5%83%8F.jpg" alt="" />
       </div>
@@ -251,12 +189,12 @@
     <audio id="blogAudio"></audio>
     <dialog id="neteaseDialog" class="netease-dialog">
       <form method="dialog">
-        <button class="dialog-close" type="submit" aria-label="关闭">×</button>
+        <button class="dialog-close" type="submit" aria-label="Close">x</button>
       </form>
-      <h3>网易云扫码登录</h3>
-      <p id="neteaseHint">请用网易云音乐 App 扫码。</p>
-      <img id="neteaseQr" alt="网易云登录二维码" />
-      <button id="neteaseLogout" type="button">退出登录</button>
+      <h3>NetEase QR Login</h3>
+      <p id="neteaseHint">Please scan with the NetEase Music app.</p>
+      <img id="neteaseQr" alt="NetEase login QR code" />
+      <button id="neteaseLogout" type="button">Logout</button>
     </dialog>
     <script src="/src/api.js"></script>
     <script src="/src/player.js"></script>

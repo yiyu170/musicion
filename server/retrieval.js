@@ -11,6 +11,7 @@ const {
   searchSongs,
   similarSongs
 } = require("./music");
+const { getRadarPlaylists } = require("./netease-openapi");
 const { preprocess } = require("./preprocess");
 const { recentTrackIds, snapshot } = require("./state");
 
@@ -19,13 +20,13 @@ const COMMENT_CANDIDATES = 8;
 
 async function buildRetrieval(userInput, options = {}) {
   const currentState = snapshot();
-  const intent = options.silent
+  const intent = options.silent && !options.radar
     ? { intent: "legacy_pool", entity: "", tags: [], useContextMood: true, reason: "快捷下一首保持旧候选池逻辑" }
     : await preprocess(userInput);
 
-  const rawCandidates = options.silent
+  const rawCandidates = options.silent && !options.radar
     ? await candidatePool(MAX_CANDIDATES).catch(() => [])
-    : await routeCandidates(intent, userInput, currentState);
+    : await routeCandidates(intent, userInput, currentState, options.radar);
 
   const deduped = dedupe(rawCandidates);
   const filtered = await filterRecentlyPlayed(deduped, intent);
@@ -38,7 +39,11 @@ async function buildRetrieval(userInput, options = {}) {
   };
 }
 
-async function routeCandidates(intent, userInput, state) {
+async function routeCandidates(intent, userInput, state, radar = false) {
+  if (radar) {
+    return await radarCandidates();
+  }
+
   if (intent.intent === "similar") {
     const currentId = state?.now?.track?.id;
     const songs = currentId ? await similarSongs(currentId, 40) : [];
@@ -136,11 +141,19 @@ async function tagCandidates(intent) {
   return candidates;
 }
 
-async function radarCandidates(userInput) {
-  const pool = await candidatePool(MAX_CANDIDATES).catch(() => []);
-  return pool.map((song) => ({
+async function radarCandidates() {
+  const playlists = await getRadarPlaylists();
+  if (!playlists.length) {
+    return [];
+  }
+
+  // 随机选择一个雷达歌单
+  const playlist = playlists[Math.floor(Math.random() * playlists.length)];
+  const songs = await playlistSongs(playlist.id, MAX_CANDIDATES, `radar:${playlist.name}`).catch(() => []);
+
+  return songs.map((song) => ({
     ...song,
-    retrievalReason: userInput ? `兜底候选池，结合请求 "${userInput}"` : "兜底候选池"
+    retrievalReason: `雷达歌单: ${playlist.name}`
   }));
 }
 

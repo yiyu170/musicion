@@ -1,4 +1,4 @@
-const CACHE_VERSION = "musicion-dev-v18";
+const CACHE_VERSION = "musicion-dev-v19";
 
 self.addEventListener("install", () => {
   self.skipWaiting();

@@ -33,11 +33,12 @@ window.ClaudioApi = {
     return await response.json();
   },
 
-  async nextSilent(meta = {}) {
+  async nextSilent(meta = {}, radar = "0") {
     const query = new URLSearchParams({
       silent: "1",
       mood: meta.mood || "",
-      moodLabel: meta.moodLabel || ""
+      moodLabel: meta.moodLabel || "",
+      radar
     });
     const response = await fetch(`/api/next?${query}`);
     const payload = await response.json();

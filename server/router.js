@@ -2,6 +2,7 @@ const express = require("express");
 const { plan } = require("./ai");
 const { generateBlog } = require("./blog");
 const { candidatePool, getTrackById, searchTrack } = require("./music");
+const { getRadarPlaylists } = require("./netease-openapi");
 const { buildRetrieval } = require("./retrieval");
 const { synthesize } = require("./tts");
 const { addMessage, clearTranscript, recentTrackIds, setNow, setStatus, snapshot } = require("./state");
@@ -92,6 +93,7 @@ router.post("/chat", async (req, res) => {
 
 router.get("/next", async (req, res) => {
   const silent = req.query.silent === "1" || req.query.silent === "true";
+  const radar = req.query.radar === "1" || req.query.radar === "true";
   const meta = {
     mood: String(req.query.mood || "").trim(),
     moodLabel: String(req.query.moodLabel || "").trim()
@@ -99,17 +101,17 @@ router.get("/next", async (req, res) => {
   const input = silent
     ? "快捷下一首按钮触发。根据我的长期口味和当前候选池，随机挑一首适合现在的歌；不用口播，say 留空，immediate=true，clearQueue=true。"
     : "继续安排下一首歌，口播要自然衔接上一首。";
-  await runRadioTurn(input, res, { silent, logInput: !silent, meta });
+  await runRadioTurn(input, res, { silent, logInput: !silent, meta, radar });
 });
 
 async function runRadioTurn(input, res, options = {}) {
-  const { silent = false, logInput = true, meta = {} } = options;
+  const { silent = false, logInput = true, meta = {}, radar = false } = options;
   const displayInput = input;
   if (logInput) addMessage("user", displayInput);
   publish("thinking");
 
   try {
-    const retrieval = silent ? null : await buildRetrieval(displayInput, { silent: false }).catch(() => null);
+    const retrieval = silent ? null : await buildRetrieval(displayInput, { silent: false, radar }).catch(() => null);
     const modelInput = buildModelInput(input, meta, retrieval);
     const djPlan = await plan(modelInput, {
       silent,
